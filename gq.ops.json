@@ -1,0 +1,74 @@
+{
+  "$schema": "./node_modules/@getquick/site/schema/gq.ops.schema.json",
+  "schemaVersion": 1,
+  "project": "banquinha-pt",
+  "variant": "content",
+  "framework": "astro",
+  "contentRuntime": "package",
+  "wordpress": {
+    "plugins": [
+      "gq-design",
+      "gq-support",
+      "wp-graphql",
+      "wpgraphql-blocks",
+      "s3-uploads",
+      "simple-history",
+      "cimo-image-optimizer",
+      "safe-svg"
+    ],
+    "locale": "pt_PT"
+  },
+  "sigillo": {
+    "apiUrl": "https://secrets.getquick.io",
+    "projectId": "01M8WHC0XDVPJRQD7RB6HV86QC",
+    "environments": {
+      "local": "dev",
+      "operations": "ops",
+      "staging": "staging"
+    }
+  },
+  "domains": {
+    "admin": "banquinha-cms.bnq.pt",
+    "frontend": "banquinha-pt.bnq.pt"
+  },
+  "ploi": {
+    "serverId": "102329",
+    "systemUser": "banquinha",
+    "projectRoot": "/",
+    "webDirectory": "/apps/cms/web",
+    "database": "banquinha_pt",
+    "envTemplate": "apps/cms/.env.production.example",
+    "deployScript": "deploy/ploi/admin.sh"
+  },
+  "releases": {
+    "bucket": "banquinha-pt-releases",
+    "prefix": "admin/"
+  },
+  "media": {
+    "bucket": "banquinha-pt-media",
+    "domain": "banquinha-pt-media.bnq.pt"
+  },
+  "backups": {
+    "bucket": "banquinha-pt-releases",
+    "prefix": "db/"
+  },
+  "cloudflare": {
+    "accountId": "8f38791a8c37b182239af2a385ab3c31",
+    "zoneId": "60c031fb6f81fae300c625224c39c758",
+    "zoneName": "bnq.pt"
+  },
+  "artifacts": {
+    "namespace": "banquinha-pt",
+    "repo": "banquinha-pt"
+  },
+  "ci": {
+    "worker": "banquinha-pt-ci",
+    "backupBucket": "banquinha-pt-ci-backups"
+  },
+  "github": {
+    "repository": "Quick-Release/banquinha-pt"
+  },
+  "local": {
+    "adminEmail": "dev+local@tipme.to"
+  }
+}

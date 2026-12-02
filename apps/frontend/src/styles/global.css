@@ -1,0 +1,123 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: Georgia, "Times New Roman", serif;
+  --font-sans: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --color-ink: #1c1b18;
+  --color-paper: #ffffff;
+  --color-accent: #2563eb;
+}
+
+:root {
+  color: var(--color-ink);
+  background: var(--color-paper);
+  font-family: var(--font-sans);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+}
+
+.entry-title {
+  font-family: var(--font-display);
+  font-size: 3rem;
+  line-height: 1.05;
+}
+
+.featured-image {
+  width: 100%;
+  max-height: 38rem;
+  margin-block: 2rem;
+  object-fit: cover;
+}
+
+.empty-state {
+  margin: 0 auto;
+  max-width: 75rem;
+  padding: 3rem 1.5rem;
+  text-align: center;
+}
+
+.site-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.5rem;
+}
+
+.site-header__home {
+  color: inherit;
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  text-decoration: none;
+}
+
+.site-header__home img {
+  display: block;
+  height: 2.75rem;
+}
+
+.site-header ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.site-header a:hover {
+  color: var(--color-accent);
+}
+
+::selection {
+  color: var(--color-paper);
+  background: var(--color-accent);
+}
+
+.prose-wp .wp-block-getquick-design-social-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--wp--style--block-gap, 0.75rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.prose-wp .wp-block-getquick-design-social-links > li {
+  margin: 0;
+  padding: 0;
+}
+
+.prose-wp .wp-block-getquick-design-social-links a {
+  display: inline-flex;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  color: inherit;
+  text-decoration: none;
+}
+
+.prose-wp .wp-block-getquick-design-social-links a:hover {
+  color: var(--color-accent);
+}
+
+.prose-wp .wp-block-getquick-design-social-links a:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
+.prose-wp .wp-block-getquick-design-social-links svg {
+  display: block;
+  width: 1.5rem;
+  height: 1.5rem;
+  fill: currentColor;
+}

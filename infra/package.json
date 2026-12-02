@@ -1,0 +1,26 @@
+{
+  "name": "@banquinha-pt/infrastructure",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "deploy:frontend": "node scripts/deploy-frontend.mjs",
+    "deploy:frontend:adopt": "node scripts/deploy-frontend.mjs --adopt",
+    "plan:frontend": "node scripts/deploy-frontend.mjs --dry-run --detailed",
+    "check": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@alchemy.run/cloudflare": "catalog:",
+    "@alchemy.run/frontend-frameworks": "catalog:",
+    "@effect/platform-node": "catalog:",
+    "alchemy": "catalog:",
+    "effect": "catalog:",
+    "hono": "4.12.14"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "^7.0.2"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  }
+}
