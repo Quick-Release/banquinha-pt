@@ -32,6 +32,14 @@
   },
   "repositories": [
     {
+      "name": "gravity",
+      "type": "composer",
+      "url": "https://composer.gravity.io",
+      "only": [
+        "gravity/*"
+      ]
+    },
+    {
       "name": "getquick",
       "type": "composer",
       "url": "https://proxy.composer.getquick.io",
@@ -65,7 +73,8 @@
     "wp-plugin/simple-history": "5.37.0",
     "wp-plugin/wp-graphql": "2.29.0",
     "wp-plugin/wpgraphql-blocks": "2.2.0",
-    "wp-theme/twentytwentyfive": "1.5"
+    "wp-theme/twentytwentyfive": "1.5",
+    "gravity/gravityforms": "^3.2"
   },
   "require-dev": {
     "dealerdirect/phpcodesniffer-composer-installer": "^1.0",

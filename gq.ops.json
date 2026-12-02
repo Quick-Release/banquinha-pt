@@ -14,7 +14,8 @@
       "s3-uploads",
       "simple-history",
       "cimo-image-optimizer",
-      "safe-svg"
+      "safe-svg",
+      "gravityforms"
     ],
     "locale": "pt_PT"
   },
@@ -38,7 +39,8 @@
     "webDirectory": "/apps/cms/web",
     "database": "banquinha_pt",
     "envTemplate": "apps/cms/.env.production.example",
-    "deployScript": "deploy/ploi/admin.sh"
+    "deployScript": "deploy/ploi/admin.sh",
+    "siteId": "442209"
   },
   "releases": {
     "bucket": "banquinha-pt-releases",
@@ -70,5 +72,17 @@
   },
   "local": {
     "adminEmail": "dev+local@tipme.to"
+  },
+  "forms": {
+    "provider": "gravityforms",
+    "spam": ["honeypot", "turnstile"]
+  },
+  "composer": {
+    "logins": {
+      "composer.gravity.io": {
+        "usernameSecret": "GRAVITY_FORMS_LICENSE_KEY",
+        "password": "https://banquinha-cms.bnq.pt"
+      }
+    }
   }
 }
