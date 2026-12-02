@@ -1,16 +1,68 @@
-// The Frontend's own words, for the pages WordPress doesn't write: the empty
-// front page, the 404, "Temporarily unavailable" and local development's
-// placeholder, in each page's language on a multilingual Site. Add a language
-// by its code (the locale's first part); any other language reads English,
-// and so does a monolingual Site, as it always has.
+// The Frontend's own words, for what WordPress doesn't write: the brand, the
+// coming-soon fallback, the blog listing, the 404 and "Temporarily
+// unavailable", in each page's language. Banquinha is a pt-PT Site, so a
+// monolingual Site reads its default language's words (Portuguese); any
+// other language reads English.
 import type { SiteLanguage } from "@getquick/content";
 
-const en = {
+const pt = {
+  brand: "banquinha",
   /** The language switcher's label, for screen readers. */
+  languages: "Idiomas",
+  primaryNavigation: "Navegação principal",
+  blogLink: "Blog",
+  comingSoon: {
+    eyebrow: "Em breve",
+    heading: "Estamos a preparar a nossa banquinha",
+    text: "Uma forma rápida de ter a sua loja online, temporária ou permanente. Tratamos de tudo por si: só precisa de trazer os produtos para vender na Banquinha.",
+  },
+  frontPagePlaceholder: {
+    heading: "O conteúdo está a caminho.",
+    text: "A página inicial aparece aqui assim que o CMS estiver acessível.",
+  },
+  frontPageUnavailable: {
+    heading: "Temporariamente indisponível.",
+    text: "Não é possível carregar a página inicial neste momento. Tente novamente dentro de alguns minutos.",
+  },
+  pageMissing: {
+    title: "Página não encontrada",
+    heading: "Nada por aqui.",
+    text: "Esta página não existe.",
+  },
+  pageUnavailable: {
+    title: "Temporariamente indisponível",
+    heading: "Temporariamente indisponível.",
+    text: "Não é possível carregar esta página neste momento. Tente novamente dentro de alguns minutos.",
+  },
+  backHome: "Voltar à página inicial",
+  blog: {
+    title: "Blog",
+    eyebrow: "Diário de desenvolvimento",
+    heading: "Novidades da Banquinha",
+    text: "O que estamos a construir, o que aprendemos e o que vem a seguir.",
+    empty: "Ainda não há publicações. Volte em breve.",
+    latest: "Últimas novidades",
+    all: "Ver todas as publicações",
+    read: "Ler",
+    back: "Voltar ao blog",
+    pagination: "Páginas do blog",
+    previous: "Mais recentes",
+    next: "Mais antigas",
+    page: (page: number, total: number) => `Página ${page} de ${total}`,
+  },
+};
+
+export type Copy = typeof pt;
+
+const en: Copy = {
+  brand: "banquinha",
   languages: "Languages",
-  frontPageMissing: {
-    heading: "The front page is almost ready.",
-    text: "Set a page as the front page in WordPress (Settings → Reading) and publish its blocks to show them here.",
+  primaryNavigation: "Primary",
+  blogLink: "Blog",
+  comingSoon: {
+    eyebrow: "Coming soon",
+    heading: "We're getting our banquinha ready",
+    text: "A quick way to have your online shop, temporary or permanent. We take care of everything: just bring the products to sell on Banquinha.",
   },
   frontPagePlaceholder: {
     heading: "Content is on its way.",
@@ -23,7 +75,7 @@ const en = {
   pageMissing: {
     title: "Page not found",
     heading: "Nothing here.",
-    text: "This page doesn't exist in WordPress yet.",
+    text: "This page doesn't exist.",
   },
   pageUnavailable: {
     title: "Temporarily unavailable",
@@ -31,42 +83,26 @@ const en = {
     text: "This page can't be loaded right now. Please try again in a few minutes.",
   },
   backHome: "Back to the front page",
-};
-
-export type Copy = typeof en;
-
-const copies: Record<string, Copy> = {
-  en,
-  pt: {
-    languages: "Idiomas",
-    frontPageMissing: {
-      heading: "A página inicial está quase pronta.",
-      text: "Defina uma página como página inicial no WordPress (Definições → Leitura) e publique os seus blocos para os mostrar aqui.",
-    },
-    frontPagePlaceholder: {
-      heading: "O conteúdo está a caminho.",
-      text: "A página inicial aparece aqui assim que o CMS estiver acessível.",
-    },
-    frontPageUnavailable: {
-      heading: "Temporariamente indisponível.",
-      text: "Não é possível carregar a página inicial neste momento. Tente novamente dentro de alguns minutos.",
-    },
-    pageMissing: {
-      title: "Página não encontrada",
-      heading: "Nada aqui.",
-      text: "Esta página ainda não existe no WordPress.",
-    },
-    pageUnavailable: {
-      title: "Temporariamente indisponível",
-      heading: "Temporariamente indisponível.",
-      text: "Não é possível carregar esta página neste momento. Tente novamente dentro de alguns minutos.",
-    },
-    backHome: "Voltar à página inicial",
+  blog: {
+    title: "Blog",
+    eyebrow: "Development log",
+    heading: "Banquinha updates",
+    text: "What we're building, what we've learned and what comes next.",
+    empty: "No posts yet. Check back soon.",
+    latest: "Latest updates",
+    all: "See all posts",
+    read: "Read",
+    back: "Back to the blog",
+    pagination: "Blog pages",
+    previous: "Newer",
+    next: "Older",
+    page: (page: number, total: number) => `Page ${page} of ${total}`,
   },
 };
 
-/** The words for a page in this language: its own on a multilingual Site, or English. */
-export function copyFor(language: SiteLanguage, multilingual: boolean): Copy {
-  if (!multilingual) return en;
+const copies: Record<string, Copy> = { pt, en };
+
+/** The words for a page in its language: Portuguese, or English for another language. */
+export function copyFor(language: SiteLanguage, _multilingual = false): Copy {
   return copies[language.locale.split("_")[0] ?? ""] ?? en;
 }

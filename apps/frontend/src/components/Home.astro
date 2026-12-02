@@ -1,11 +1,16 @@
 ---
 import { blockPresetStyles, designPostContext, type HomeDelivery, type SiteLanguage } from "@getquick/content";
 import Layout from "../layouts/Layout.astro";
+import PostList from "./PostList.astro";
 import { content as siteContent } from "../lib/content";
 import { copyFor } from "../lib/copy";
+import { formRenderers, hasFormBlock, turnstileSiteKey } from "../lib/forms";
 
 // A language's home (/, /en/), as its page served it: the page sets the
-// response's status and headers, this renders what it was served.
+// response's status and headers, this renders what it was served. The front
+// page is Banquinha's "coming soon": the WordPress front page's blocks (its
+// words and the "avise-me" Gravity Forms signup) inside the brand's hero,
+// then the latest development updates from the blog.
 interface Props {
   home: HomeDelivery;
   language: SiteLanguage;
@@ -14,12 +19,13 @@ interface Props {
 }
 
 const { home, language, placeholder } = Astro.props;
-const copy = copyFor(language, siteContent().multilingual);
+const runtime = siteContent();
+const copy = copyFor(language, runtime.multilingual);
 const content = home.kind === "found" ? home.content.home : null;
 const chrome = home.kind === "found" ? home.content.chrome : home.kind === "missing" ? home.chrome : null;
 const alternates = home.kind === "found" ? home.content.alternates : [];
 const { vars, colorRules } = blockPresetStyles(content);
-const siteTitle = content?.page.title || content?.settings.title || "BanquinhaPt";
+const siteName = content?.settings.title || "Banquinha";
 const isVideoHeroPage = content?.page.hasVideoHero ?? false;
 const post = content?.page.databaseId !== undefined ? designPostContext({
   id: content.page.databaseId,
@@ -28,28 +34,71 @@ const post = content?.page.databaseId !== undefined ? designPostContext({
   databaseId: content.page.databaseId,
   designBlocks: content.page.designBlocks,
 }) ?? undefined : undefined;
+
+// A front page with a form renders from its blocks, so the form posts to the
+// Frontend (/gq/forms/) rather than to the CMS; one without renders the HTML
+// WordPress published, as every other page does.
+const blocks = content?.page.designBlocks;
+const body = content?.page.content
+  ? hasFormBlock(blocks)
+    ? runtime.renderDesignPattern(blocks, {
+        siteOrigin: Astro.site?.origin,
+        home: language.home,
+        post,
+        blocks: formRenderers(
+          {
+            url: Astro.url,
+            cookie: Astro.request.headers.get("Cookie"),
+            headers: Astro.response.headers,
+            language: language.lang,
+            forms: content.page.forms,
+            legal: chrome?.legal,
+          },
+          await turnstileSiteKey(),
+        ),
+        onUnrendered: (block) => console.warn(`No renderer for ${block.name}`),
+      })
+    : content.page.content
+  : null;
+
+// The latest updates, from the publication store alone; a store that can't
+// list them leaves the section out rather than claim there are none.
+const latest = home.kind === "found" ? await runtime.listPosts({ perPage: 3, language: language.slug }) : null;
+const posts = latest?.kind === "found" ? latest.content.items : [];
 ---
 
-<Layout title={siteTitle} description={content?.settings.description} chrome={chrome} language={language} alternates={alternates} theme={content?.theme} post={post} siteSettings={content?.settings ?? null}>
-  {content?.page.content ? (
-    <>
-      <style is:global set:html={colorRules} />
-      <main class={isVideoHeroPage ? "gqd-content prose-wp prose-wp--video-hero" : "gqd-content prose-wp"} style={vars} set:html={content.page.content}></main>
-    </>
-  ) : home.kind !== "unavailable" ? (
-    <main class="empty-state">
-      <h1>{copy.frontPageMissing.heading}</h1>
-      <p>{copy.frontPageMissing.text}</p>
-    </main>
-  ) : placeholder ? (
-    <main class="empty-state">
-      <h1>{copy.frontPagePlaceholder.heading}</h1>
-      <p>{copy.frontPagePlaceholder.text}</p>
-    </main>
-  ) : (
-    <main class="empty-state">
-      <h1>{copy.frontPageUnavailable.heading}</h1>
-      <p>{copy.frontPageUnavailable.text}</p>
-    </main>
-  )}
+<Layout title={siteName} description={content?.settings.description || copy.comingSoon.text} chrome={chrome} language={language} alternates={alternates} theme={content?.theme} post={post} siteSettings={content?.settings ?? null}>
+  <main class="home">
+    {body ? (
+      <>
+        <style is:global set:html={colorRules} />
+        <section class={isVideoHeroPage ? "hero gqd-content prose-wp prose-wp--video-hero" : "hero gqd-content prose-wp"} style={vars} set:html={body}></section>
+      </>
+    ) : home.kind !== "unavailable" ? (
+      <section class="hero">
+        <p class="eyebrow">{copy.comingSoon.eyebrow}</p>
+        <h1>{copy.comingSoon.heading}</h1>
+        <p class="lead">{copy.comingSoon.text}</p>
+      </section>
+    ) : placeholder ? (
+      <section class="empty-state">
+        <h1>{copy.frontPagePlaceholder.heading}</h1>
+        <p>{copy.frontPagePlaceholder.text}</p>
+      </section>
+    ) : (
+      <section class="empty-state">
+        <h1>{copy.frontPageUnavailable.heading}</h1>
+        <p>{copy.frontPageUnavailable.text}</p>
+      </section>
+    )}
+    {posts.length > 0 && (
+      <section class="latest" aria-labelledby="latest-heading">
+        <div class="latest__header">
+          <h2 id="latest-heading">{copy.blog.latest}</h2>
+          <a href="/blog/" class="arrow-link">{copy.blog.all} <span aria-hidden="true">→</span></a>
+        </div>
+        <PostList posts={posts} copy={copy} headingLevel={3} />
+      </section>
+    )}
+  </main>
 </Layout>

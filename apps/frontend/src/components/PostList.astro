@@ -1,0 +1,24 @@
+---
+import type { Copy } from "../lib/copy";
+
+// Blog posts as the publication store lists them: canonical URI, plain-text
+// title and excerpt (rendered escaped).
+interface Props {
+  posts: ReadonlyArray<{ uri: string; title: string; excerpt: string }>;
+  copy: Copy;
+  headingLevel?: 2 | 3;
+}
+
+const { posts, copy, headingLevel = 2 } = Astro.props;
+const Heading = `h${headingLevel}` as const;
+---
+
+<ul class="post-list">
+  {posts.map((post) => (
+    <li class="post-card">
+      <Heading class="post-card__title"><a href={post.uri}>{post.title}</a></Heading>
+      {post.excerpt && <p class="post-card__excerpt">{post.excerpt}</p>}
+      <a class="arrow-link" href={post.uri} aria-hidden="true" tabindex="-1">{copy.blog.read} <span>→</span></a>
+    </li>
+  ))}
+</ul>

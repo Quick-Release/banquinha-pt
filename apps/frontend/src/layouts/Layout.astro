@@ -27,7 +27,7 @@ interface Props {
 
 const runtime = content();
 const {
-  title = "BanquinhaPt",
+  title = "Banquinha",
   description = "",
   language = runtime.defaultLanguage,
   alternates = [],
@@ -78,6 +78,7 @@ const patternOptions = {
 };
 const headerPattern = runtime.renderDesignPattern(chrome?.header, patternOptions);
 const footerPattern = runtime.renderDesignPattern(chrome?.footer, patternOptions);
+const copy = copyFor(language, runtime.multilingual);
 const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site) : Astro.url;
 // The page and its published translations, in the site's language order,
 // each under its language's tag, then the default language's as x-default.
@@ -121,7 +122,14 @@ const consent = configuration
     <link rel="canonical" href={canonical} />
     {hreflang.map((alternate) => <link rel="alternate" hreflang={alternate.language.lang} href={alternate.href} />)}
     {xDefault && <link rel="alternate" hreflang="x-default" href={xDefault.href} />}
-    <title>{title === "BanquinhaPt" ? title : `${title} — BanquinhaPt`}</title>
+    <meta name="theme-color" content="#f4f1e9" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#101a16" media="(prefers-color-scheme: dark)" />
+    <meta property="og:site_name" content="Banquinha" />
+    <meta property="og:title" content={title} />
+    {description && <meta property="og:description" content={description} />}
+    <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content={language.locale} />
+    <title>{title === "Banquinha" ? "Banquinha — Em breve" : `${title} — Banquinha`}</title>
     <style is:inline set:html={designThemeStyleSheet(theme)} />
     {/* After the theme's Preflight: the font preloads, @font-face rules, slot stacks and text styles. */}
     <Fragment set:html={designFontsHead(designPresets)} />
@@ -138,20 +146,20 @@ const consent = configuration
         <Fragment set:html={headerPattern} />
       ) : (
         <>
-          <a href={language.home} class="site-header__home">
-            {siteLogo ? <img src={siteLogo.sourceUrl} alt={siteLogo.altText || "BanquinhaPt"} /> : "BanquinhaPt"}
+          <a href={language.home} class="site-header__home" aria-label="Banquinha">
+            {siteLogo ? <img src={siteLogo.sourceUrl} alt={siteLogo.altText || "Banquinha"} /> : <span class="brand">{copy.brand}<i aria-hidden="true"></i></span>}
           </a>
-          {menuItems.length > 0 && (
-            <nav aria-label="Primary">
-              <ul>
-                {menuItems.map((item) => (
-                  <li>
-                    <a href={item.href} target={item.target ?? undefined}>{item.label}</a>
-                  </li>
-                ))}
-              </ul>
-            </nav>
-          )}
+          <nav aria-label={copy.primaryNavigation}>
+            <ul>
+              {menuItems.length > 0 ? menuItems.map((item) => (
+                <li>
+                  <a href={item.href} target={item.target ?? undefined}>{item.label}</a>
+                </li>
+              )) : (
+                <li><a href="/blog/">{copy.blogLink}</a></li>
+              )}
+            </ul>
+          </nav>
         </>
       )}
       {alternates.length > 0 && (
@@ -169,12 +177,10 @@ const consent = configuration
       )}
     </header>
     <slot />
-    {(footerPattern || consent) && (
-      <footer class="site-footer">
-        {footerPattern && <div class="gqd-content"><Fragment set:html={footerPattern} /></div>}
-        {consent && <Fragment set:html={consent.footer} />}
-      </footer>
-    )}
+    <footer class="site-footer">
+      {footerPattern ? <div class="gqd-content"><Fragment set:html={footerPattern} /></div> : <span class="site-footer__name">banquinha.pt</span>}
+      {consent && <Fragment set:html={consent.footer} />}
+    </footer>
     <script>
       // Applies the visitor's decisions, loads each catalog service only after
       // its grant, and records decisions at /gq/consent.

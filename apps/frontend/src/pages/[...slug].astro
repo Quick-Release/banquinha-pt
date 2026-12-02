@@ -55,9 +55,10 @@ const title =
         <main class="gqd-content prose-wp prose-wp--video-hero" style={vars} set:html={entry.content}></main>
       </>
     ) : (
-      <main>
+      <main class={isPost ? "entry entry--post" : "entry"}>
+        {isPost && <a class="entry__back arrow-link" href="/blog/"><span aria-hidden="true">←</span> {copy.blog.back}</a>}
         <h1 class="entry-title">{entry.title}</h1>
-        {isPost && <time datetime={entry.date}>{formatDate(entry.date, runtime.multilingual ? language.lang : "en")}</time>}
+        {isPost && <time class="entry__date" datetime={entry.date}>{formatDate(entry.date, language.lang)}</time>}
         {entry.featuredImage && (
           <img class="featured-image" src={entry.featuredImage.sourceUrl} alt={entry.featuredImage.altText || ""} />
         )}

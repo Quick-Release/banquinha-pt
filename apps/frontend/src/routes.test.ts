@@ -9,6 +9,8 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vite-plus/tes
 import { scanConsentHtml } from "@getquick/content/consent/testing";
 import Entry from "./pages/[...slug].astro";
 import Home from "./pages/index.astro";
+import Blog from "./pages/blog/index.astro";
+import { CONTACT_FORM, assertAccessibleForm } from "@getquick/content/forms/testing";
 import {
   chrome,
   consentSettings,
@@ -84,7 +86,7 @@ describe("entries read live in local development", () => {
     const { status, html } = await render("/about/");
 
     expect(status).toBe(200);
-    expect(html).toContain("<title>About — BanquinhaPt</title>");
+    expect(html).toContain("<title>About — Banquinha</title>");
     expect(html).toContain("<p>We make things.</p>");
     expect(html).toMatch(/<a href="\/about\/"[^>]*>About us<\/a>/);
     expect(html).toContain('src="https://media.example/logo.svg"');
@@ -138,7 +140,7 @@ describe("entries read live in local development", () => {
     const { status, html } = await render("/gone/");
 
     expect(status).toBe(404);
-    expect(html).toContain("Nothing here.");
+    expect(html).toContain("Nada por aqui.");
     expect(consoleError).not.toHaveBeenCalled();
   });
 
@@ -148,8 +150,8 @@ describe("entries read live in local development", () => {
     const { status, html } = await render("/about/");
 
     expect(status).toBe(503);
-    expect(html).toContain("Temporarily unavailable.");
-    expect(html).not.toContain("Nothing here.");
+    expect(html).toContain("Temporariamente indisponível.");
+    expect(html).not.toContain("Nada por aqui.");
     expect(queries(fetchMock, "EntryByUri")).toHaveLength(1);
     expect(consoleError).toHaveBeenCalledWith(
       expect.stringContaining("/about/ is unavailable (timeout)"),
@@ -190,7 +192,7 @@ describe("entries read live in local development", () => {
     const { status, html } = await render("/about/");
 
     expect(status).toBe(200);
-    expect(html).toContain("September 30, 2026");
+    expect(html).toContain("30 de setembro de 2026");
     expect(html).not.toMatch(/<img\b[^>]*\bclass="[^"]*\bfeatured-image\b/);
   });
 });
@@ -203,7 +205,7 @@ test("a built Frontend without a publication store is a 503 for an entry, and re
   const { status, html } = await render("/about/");
 
   expect(status).toBe(503);
-  expect(html).toContain("Temporarily unavailable.");
+  expect(html).toContain("Temporariamente indisponível.");
   expect(html).not.toContain("We make things.");
   expect(fetchMock).not.toHaveBeenCalled();
   expect(consoleError).toHaveBeenCalledWith(
@@ -224,9 +226,9 @@ test("a built Frontend without a publication store is a 503 for the front page, 
   const { status, html } = await render("/");
 
   expect(status).toBe(503);
-  expect(html).toContain("Temporarily unavailable.");
+  expect(html).toContain("Temporariamente indisponível.");
   expect(html).not.toContain("Welcome to Acme");
-  expect(html).not.toContain("Content is on its way.");
+  expect(html).not.toContain("O conteúdo está a caminho.");
   expect(fetchMock).not.toHaveBeenCalled();
   expect(consoleError).toHaveBeenCalledWith(
     expect.stringContaining("front page can't be served (not-ready)"),
@@ -262,10 +264,10 @@ test("local development without a CMS still shows the friendly placeholder", asy
   const { status, html } = await render("/");
 
   expect(status).toBe(200);
-  expect(html).toContain("Content is on its way.");
+  expect(html).toContain("O conteúdo está a caminho.");
 });
 
-test("local development with no front page set is a 404 that says how to set one", async () => {
+test("local development with no front page set is a 404 that still says coming soon", async () => {
   vi.stubEnv("DEV", true);
   stubWordPress({
     home: () =>
@@ -279,7 +281,58 @@ test("local development with no front page set is a 404 that says how to set one
   const { status, html } = await render("/");
 
   expect(status).toBe(404);
-  expect(html).toContain("The front page is almost ready.");
+  expect(html).toContain("Estamos a preparar a nossa banquinha");
+});
+
+test("the front page renders its Gravity Forms signup as a form posting to the Frontend", async () => {
+  vi.stubEnv("DEV", true);
+  const block = (name: string, attributes: Record<string, unknown>, content: string | null) => ({
+    name,
+    attributes,
+    content,
+    children: [],
+  });
+  stubWordPress({
+    home: () =>
+      data({
+        generalSettings: { title: "Banquinha", description: "Em breve" },
+        nodeByUri: {
+          ...frontPage,
+          databaseId: 2,
+          content: "<h1>Estamos a preparar a nossa banquinha</h1>",
+          getquickBlocksJson: JSON.stringify([
+            block("core/heading", { level: 1 }, "<h1>Estamos a preparar a nossa banquinha</h1>"),
+            block("gravityforms/form", { formId: CONTACT_FORM.id }, null),
+          ]),
+          getquickForms: JSON.stringify([CONTACT_FORM]),
+        },
+        designTokens: tokens,
+      }),
+  });
+
+  const { status, html } = await render("/");
+
+  expect(status).toBe(200);
+  expect(html).toMatch(/<h1\b[^>]*>Estamos a preparar a nossa banquinha<\/h1>/);
+  expect(html).toContain(`action="/gq/forms/${CONTACT_FORM.id}"`);
+  expect(html).not.toContain("wp-json/gf");
+  assertAccessibleForm(/<div class="gq-form"[\s\S]*<\/form><\/div>/.exec(html)?.[0] ?? "");
+});
+
+test("the blog without a publication store is a 503, never an empty blog", async () => {
+  const fetchMock = stubWordPress({});
+  const container = await AstroContainer.create();
+  const response = await container.renderToResponse(Blog, {
+    request: new Request("https://acme.example/blog/"),
+    partial: false,
+  });
+  const html = await response.text();
+
+  expect(response.status).toBe(503);
+  expect(html).toContain("Novidades da Banquinha");
+  expect(html).toContain("Temporariamente indisponível.");
+  expect(html).not.toContain("Ainda não há publicações");
+  expect(fetchMock).not.toHaveBeenCalled();
 });
 
 // CONSENT-1 and LEGAL-1: the consent Runtime's UI, composed by the layout from

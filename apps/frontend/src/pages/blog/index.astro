@@ -1,0 +1,51 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import PostList from "../../components/PostList.astro";
+import { content } from "../../lib/content";
+import { copyFor } from "../../lib/copy";
+
+// The blog: Banquinha's development updates, the CMS's standard posts
+// (published at /blog/<slug>/, deploy/ploi/admin.d/30-permalinks.sh), newest
+// first, listed from the publication store alone; a visit never reads the CMS.
+const runtime = content();
+const language = runtime.defaultLanguage;
+const copy = copyFor(language, runtime.multilingual);
+const requested = Number.parseInt(Astro.url.searchParams.get("pagina") ?? "1", 10);
+const page = Number.isFinite(requested) && requested > 0 ? requested : 1;
+const listing = await runtime.listPosts({ page, perPage: 10, language: language.slug });
+
+// A store that can't list posts is a 503, never "no posts yet".
+Astro.response.status = listing.kind === "found" ? 200 : 503;
+Astro.response.headers.set("Cache-Control", "no-cache");
+const found = listing.kind === "found" ? listing.content : null;
+const pageHref = (n: number) => (n === 1 ? "/blog/" : `/blog/?pagina=${n}`);
+---
+
+<Layout title={copy.blog.title} description={copy.blog.text} language={language}>
+  <main class="blog">
+    <header class="blog__header">
+      <p class="eyebrow">{copy.blog.eyebrow}</p>
+      <h1>{copy.blog.heading}</h1>
+      <p class="lead">{copy.blog.text}</p>
+    </header>
+    {!found ? (
+      <section class="empty-state">
+        <h2>{copy.pageUnavailable.heading}</h2>
+        <p>{copy.pageUnavailable.text}</p>
+      </section>
+    ) : found.total === 0 ? (
+      <p class="blog__empty">{copy.blog.empty}</p>
+    ) : (
+      <>
+        <PostList posts={found.items} copy={copy} />
+        {found.totalPages > 1 && (
+          <nav class="pagination" aria-label={copy.blog.pagination}>
+            {page > 1 && <a href={pageHref(page - 1)} rel="prev">← {copy.blog.previous}</a>}
+            <span>{copy.blog.page(Math.min(page, found.totalPages), found.totalPages)}</span>
+            {page < found.totalPages && <a href={pageHref(page + 1)} rel="next">{copy.blog.next} →</a>}
+          </nav>
+        )}
+      </>
+    )}
+  </main>
+</Layout>
