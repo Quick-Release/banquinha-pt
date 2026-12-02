@@ -44,8 +44,16 @@ export function formRenderers(
   context: FormContext,
   siteKey: string | undefined,
 ): Record<string, DesignBlockRenderer> {
+  // GQ Design's block serializer (getquickBlocksJson) keeps only the
+  // attributes of blocks it knows, so a gravityforms/form block can arrive
+  // without its formId. gq-content lists a page's descriptors in the order
+  // its blocks reference them, so the nth form block without an id is the
+  // nth descriptor.
+  let position = 0;
   const render: DesignBlockRenderer = (block) => {
-    const descriptor = findForm(context.forms, blockFormId(block.attributes) ?? 0);
+    const index = position++;
+    const id = blockFormId(block.attributes) ?? context.forms?.[index]?.id ?? 0;
+    const descriptor = findForm(context.forms, id);
     const state = descriptor
       ? readFormState({ url: context.url, cookie: context.cookie }, descriptor.id)
       : null;

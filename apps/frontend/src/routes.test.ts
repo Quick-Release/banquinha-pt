@@ -319,6 +319,31 @@ test("the front page renders its Gravity Forms signup as a form posting to the F
   assertAccessibleForm(/<div class="gq-form"[\s\S]*<\/form><\/div>/.exec(html)?.[0] ?? "");
 });
 
+test("a form block whose formId GQ Design didn't deliver shows the page's form in reference order", async () => {
+  vi.stubEnv("DEV", true);
+  stubWordPress({
+    home: () =>
+      data({
+        generalSettings: { title: "Banquinha", description: "" },
+        nodeByUri: {
+          ...frontPage,
+          databaseId: 2,
+          content: "<p>Em breve</p>",
+          getquickBlocksJson: JSON.stringify([
+            { name: "gravityforms/form", attributes: {}, content: null, children: [] },
+          ]),
+          getquickForms: JSON.stringify([CONTACT_FORM]),
+        },
+        designTokens: tokens,
+      }),
+  });
+
+  const { html } = await render("/");
+
+  expect(html).toContain(`action="/gq/forms/${CONTACT_FORM.id}"`);
+  expect(html).not.toContain("gq-form--unavailable");
+});
+
 test("the blog without a publication store is a 503, never an empty blog", async () => {
   const fetchMock = stubWordPress({});
   const container = await AstroContainer.create();
