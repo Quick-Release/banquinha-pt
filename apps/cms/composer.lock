@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "9bdb28b3c7d6bd56da869c2fc683dac4",
+    "content-hash": "28140f8fb07b41e64022e63b0beff313",
     "packages": [
         {
             "name": "aws/aws-crt-php",
@@ -2387,6 +2387,67 @@
                 "source": "https://plugins.svn.wordpress.org/simple-history"
             },
             "time": "2026-11-25T20:43:53+00:00"
+        },
+        {
+            "name": "wp-plugin/two-factor",
+            "version": "0.17.0",
+            "source": {
+                "type": "svn",
+                "url": "https://plugins.svn.wordpress.org/two-factor/",
+                "reference": "tags/0.17.0"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://downloads.wordpress.org/plugin/two-factor.0.17.0.zip"
+            },
+            "require": {
+                "composer/installers": "~1.0|~2.0"
+            },
+            "type": "wordpress-plugin",
+            "notification-url": "https://wp-packages.org/downloads",
+            "authors": [
+                {
+                    "name": "WordPress.org"
+                }
+            ],
+            "description": "Enable Two-Factor Authentication (2FA) using time-based one-time passwords (TOTP), email, and backup verification codes.",
+            "homepage": "https://wordpress.org/plugins/two-factor/",
+            "support": {
+                "changelog": "https://wordpress.org/plugins/two-factor/#developers",
+                "issues": "https://wordpress.org/support/plugin/two-factor",
+                "source": "https://plugins.svn.wordpress.org/two-factor"
+            },
+            "time": "2026-09-29T13:03:58+00:00"
+        },
+        {
+            "name": "wp-plugin/two-factor-provider-webauthn",
+            "version": "2.6.4",
+            "source": {
+                "type": "svn",
+                "url": "https://plugins.svn.wordpress.org/two-factor-provider-webauthn/",
+                "reference": "tags/2.6.4"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://downloads.wordpress.org/plugin/two-factor-provider-webauthn.2.6.4.zip"
+            },
+            "require": {
+                "composer/installers": "~1.0|~2.0"
+            },
+            "type": "wordpress-plugin",
+            "notification-url": "https://wp-packages.org/downloads",
+            "authors": [
+                {
+                    "name": "Volodymyr Kolesnykov"
+                }
+            ],
+            "description": "WebAuthn authentication provider for Two Factor plugin.",
+            "support": {
+                "changelog": "https://wordpress.org/plugins/two-factor-provider-webauthn/#developers",
+                "issues": "https://wordpress.org/support/plugin/two-factor-provider-webauthn",
+                "source": "https://plugins.svn.wordpress.org/two-factor-provider-webauthn"
+            },
+            "time": "2026-11-26T12:22:09+00:00"
         },
         {
             "name": "wp-plugin/wp-graphql",
